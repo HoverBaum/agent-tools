@@ -7,3 +7,9 @@ Test using:
 ```bash
 rm -rf data && mkdir data && cp -r test-data/ data && deno run --allow-read --allow-write migrate.ts ./data
 ```
+
+## Install
+
+```bash
+deno install --name migrate-tasks --allow-read --allow-write migrate-cli.ts
+```

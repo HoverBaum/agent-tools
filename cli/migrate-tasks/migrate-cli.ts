@@ -5,7 +5,7 @@
 import { parseArgs } from 'jsr:@std/cli/parse-args'
 import * as path from 'jsr:@std/path'
 import { exists } from 'jsr:@std/fs/exists'
-import { migrateTodos } from './lib/migrate.ts'
+import { migrateTasks } from './lib/migrate.ts'
 
 const args = parseArgs(Deno.args)
 
@@ -14,11 +14,11 @@ const DEFAULT_THRESHOLD = 7
 if (args.help || args.h) {
   console.log(`Usage: [options] <directory>
 
-Collects open todos and migrates them to todays daily note.
+Collects open tasks and migrates them to todays daily note.
 
 Options:
-  --threshold, -t   Days threshold for migrating todos
-  --print-only, -p  Only print the found todos, don't write them to a new file.
+  --threshold, -t   Days threshold for migrating tasks
+  --print-only, -p  Only print the found tasks, don't write them to a new file.
   --help, -h        Show this help message
 
 Example:
@@ -34,7 +34,7 @@ if (!dirArg || typeof dirArg !== 'string') {
   Deno.exit(1)
 }
 
-// Let user configure how many days to look back for todos to migrate. Default to 7 days.
+// Let user configure how many days to look back for tasks to migrate. Default to 7 days.
 const daysThreshold = args.threshold ?? args.t ?? DEFAULT_THRESHOLD
 if (typeof daysThreshold !== 'number' || daysThreshold < 0) {
   console.error('Please provide a valid number of days for the threshold.')
@@ -53,7 +53,7 @@ if (!dirExists) {
 const printOnly = args['print-only'] ?? args.p ?? false
 const writeFiles = !printOnly
 
-const { foundTodos, newNoteContent } = await migrateTodos(
+const { foundTasks, newNoteContent } = await migrateTasks(
   directory,
   daysThreshold,
   writeFiles,
@@ -62,7 +62,7 @@ const { foundTodos, newNoteContent } = await migrateTodos(
 if (printOnly) {
   console.log(newNoteContent)
 } else {
-  console.log('Found Todos:', foundTodos)
+  console.log('Found Tasks:', foundTasks)
   console.log('New Note Content:', newNoteContent)
-  console.log('✅ Todos migrated and files updated.')
+  console.log('✅ Tasks migrated and files updated.')
 }

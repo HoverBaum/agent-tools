@@ -2,30 +2,30 @@ import * as path from 'jsr:@std/path'
 import { exists } from 'jsr:@std/fs/exists'
 
 /**
- * Migrates open todos from daily notes to a new note.
- * Expects daily notes tof ollow naming convention of: YYYY-MM-DD.md.
- * Migrated todos are marked with "[>]".
- * @param directory Where to find daily notes to gather todos from.
+ * Migrates open tasks from daily notes to a new note.
+ * Expects daily notes to follow naming convention of: YYYY-MM-DD.md.
+ * Migrated tasks are marked with "[>]".
+ * @param directory Where to find daily notes to gather tasks from.
  * @param daysThreshold How many days to look back.
  * @param writeFiles Whether to write changes to disk. Default: true.
  * @returns
  */
-export const migrateTodos = async (
+export const migrateTasks = async (
   directory: string,
   daysThreshold: number,
   writeFiles: boolean = true,
 ) => {
-  type FoundTodo = {
+  type FoundTask = {
     filepath: string
-    todo: string
+    task: string
   }
 
   const dailyFilenameRegex = /\d\d\d\d-\d\d-\d\d\.md/
-  const openTodoRegex = /- \[ \] .+/g
+  const openTaskRegex = /- \[ \] .+/g
   const dayInMilliseconds = 1000 * 60 * 60 * 24
 
-  let newNoteContent = '\n### ▶️  Migrated Todos\n\n'
-  const foundTodos: FoundTodo[] = []
+  let newNoteContent = '\n### ▶️  Migrated Tasks\n\n'
+  const foundTasks: FoundTask[] = []
 
   // Today, based on the same format as daily files.
   const today = new Date(new Date().toISOString().split('T')[0])
@@ -48,31 +48,31 @@ export const migrateTodos = async (
     const diffTime = Math.abs(today.valueOf() - fileDate.valueOf())
     const diffDays = Math.floor(diffTime / dayInMilliseconds)
 
-    // Check files younger than the specified threshold for todos to migrate.
+    // Check files younger than the specified threshold for tasks to migrate.
     if (diffDays > daysThreshold || diffDays <= 0) {
       continue
     }
 
     const filepath = path.join(directory, filenameWithExtension)
     const fileContents = await Deno.readTextFile(filepath)
-    const todos = fileContents.match(openTodoRegex) ?? []
-    if (todos.length === 0) {
+    const tasks = fileContents.match(openTaskRegex) ?? []
+    if (tasks.length === 0) {
       continue
     }
 
-    // Add each todo to the new notes contents.
-    newNoteContent += `#### Todos from [[${filename}]]\n\n`
-    for (const todo of todos) {
-      newNoteContent += `${todo}\n`
-      foundTodos.push({
+    // Add each task to the new notes contents.
+    newNoteContent += `#### Tasks from [[${filename}]]\n\n`
+    for (const task of tasks) {
+      newNoteContent += `${task}\n`
+      foundTasks.push({
         filepath,
-        todo,
+        task,
       })
     }
     newNoteContent += '\n'
 
-    // Mark all todos as migrated in the original file.
-    const updatedFileContents = fileContents.replace(openTodoRegex, (match) => {
+    // Mark all tasks as migrated in the original file.
+    const updatedFileContents = fileContents.replace(openTaskRegex, (match) => {
       return match.replace('- [ ]', '- [>]')
     })
     await Deno.writeTextFile(filepath, updatedFileContents)
@@ -93,7 +93,7 @@ export const migrateTodos = async (
   }
 
   return {
-    foundTodos,
+    foundTasks,
     newNoteContent,
   }
 }

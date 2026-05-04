@@ -11,5 +11,5 @@ rm -rf data && mkdir data && cp -r test-data/ data && deno run --allow-read --al
 ## Install
 
 ```bash
-deno install --name migrate-tasks --allow-read --allow-write migrate-cli.ts
+deno install --name migrate-tasks --global --allow-read --allow-write migrate-cli.ts
 ```

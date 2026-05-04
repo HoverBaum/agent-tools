@@ -29,7 +29,7 @@ deno run --allow-read --allow-write --allow-run summarize-cli.ts \
 
 ```bash
 cd cli/summarize-note
-deno install --name summarize-note --allow-read --allow-write --allow-run summarize-cli.ts
+deno install --name summarize-note --global --allow-read --allow-write --allow-run summarize-cli.ts
 ```
 
 After install: `summarize-note ./note.md`

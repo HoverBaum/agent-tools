@@ -24,7 +24,7 @@ export const migrateTasks = async (
   const openTaskRegex = /- \[ \] .+/g
   const dayInMilliseconds = 1000 * 60 * 60 * 24
 
-  let newNoteContent = '\n### ▶️  Migrated Tasks\n\n'
+  let newNoteContent = '\n## ▶️  Migrated Tasks\n\n'
   const foundTasks: FoundTask[] = []
 
   // Today, based on the same format as daily files.
@@ -61,7 +61,7 @@ export const migrateTasks = async (
     }
 
     // Add each task to the new notes contents.
-    newNoteContent += `#### Tasks from [[${filename}]]\n\n`
+    newNoteContent += `### Tasks from [[${filename}]]\n\n`
     for (const task of tasks) {
       newNoteContent += `${task}\n`
       foundTasks.push({
